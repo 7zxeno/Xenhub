@@ -1,0 +1,474 @@
+-- XEN STYLE HUB — UI ONLY
+-- Sans sidebar / sans scrollbar / PC + mobile
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local Player = Players.LocalPlayer
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "XenStyleHub"
+Gui.ResetOnSpawn = false
+Gui.IgnoreGuiInset = true
+Gui.Parent = Player:WaitForChild("PlayerGui")
+
+--==================================================
+-- OPEN BUTTON
+--==================================================
+
+local Open = Instance.new("TextButton")
+Open.Size = UDim2.fromOffset(52,52)
+Open.Position = UDim2.new(0,15,.5,-26)
+Open.BackgroundColor3 = Color3.fromRGB(20,20,25)
+Open.Text = "X"
+Open.TextColor3 = Color3.fromRGB(255,255,255)
+Open.TextSize = 22
+Open.Font = Enum.Font.GothamBold
+Open.Parent = Gui
+
+Instance.new("UICorner",Open).CornerRadius = UDim.new(1,0)
+
+--==================================================
+-- MAIN
+--==================================================
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(570,370)
+Main.Position = UDim2.new(.5,-285,.5,-185)
+Main.BackgroundColor3 = Color3.fromRGB(13,13,17)
+Main.BorderSizePixel = 0
+Main.Parent = Gui
+
+Instance.new("UICorner",Main).CornerRadius = UDim.new(0,13)
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = Color3.fromRGB(50,50,60)
+Stroke.Parent = Main
+
+--==================================================
+-- HEADER
+--==================================================
+
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1,0,0,55)
+Header.BackgroundColor3 = Color3.fromRGB(19,19,24)
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+Instance.new("UICorner",Header).CornerRadius = UDim.new(0,13)
+
+local Title = Instance.new("TextLabel")
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.fromOffset(18,0)
+Title.Size = UDim2.new(1,-70,1,0)
+Title.Text = "XEN HUB"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextSize = 20
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Close = Instance.new("TextButton")
+Close.BackgroundTransparency = 1
+Close.Position = UDim2.new(1,-48,0,5)
+Close.Size = UDim2.fromOffset(42,42)
+Close.Text = "×"
+Close.TextColor3 = Color3.fromRGB(220,220,225)
+Close.TextSize = 27
+Close.Font = Enum.Font.GothamBold
+Close.Parent = Header
+
+--==================================================
+-- TABS
+--==================================================
+
+local Tabs = Instance.new("Frame")
+Tabs.BackgroundTransparency = 1
+Tabs.Position = UDim2.fromOffset(12,65)
+Tabs.Size = UDim2.new(1,-24,0,38)
+Tabs.Parent = Main
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.Padding = UDim.new(0,5)
+TabLayout.Parent = Tabs
+
+--==================================================
+-- CONTENT
+--==================================================
+
+local Content = Instance.new("Frame")
+Content.BackgroundTransparency = 1
+Content.Position = UDim2.fromOffset(12,112)
+Content.Size = UDim2.new(1,-24,1,-124)
+Content.Parent = Main
+
+local Pages = {}
+
+local function CreatePage(Name)
+
+    local Page = Instance.new("Frame")
+    Page.Name = Name
+    Page.Size = UDim2.fromScale(1,1)
+    Page.BackgroundTransparency = 1
+    Page.Visible = false
+    Page.Parent = Content
+
+    local Layout = Instance.new("UIListLayout")
+    Layout.Padding = UDim.new(0,7)
+    Layout.Parent = Page
+
+    Pages[Name] = Page
+
+    return Page
+end
+
+local Home = CreatePage("Home")
+local PlayerPage = CreatePage("Player")
+local Movement = CreatePage("Movement")
+local Visual = CreatePage("Visual")
+local Misc = CreatePage("Misc")
+local Settings = CreatePage("Settings")
+
+--==================================================
+-- HELPERS
+--==================================================
+
+local function Round(Object)
+
+    local C = Instance.new("UICorner")
+    C.CornerRadius = UDim.new(0,8)
+    C.Parent = Object
+
+end
+
+local function Button(Parent,Text,Callback)
+
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(1,0,0,40)
+    B.BackgroundColor3 = Color3.fromRGB(25,25,31)
+    B.Text = Text
+    B.TextColor3 = Color3.fromRGB(235,235,240)
+    B.TextSize = 14
+    B.Font = Enum.Font.GothamMedium
+    B.AutoButtonColor = false
+    B.Parent = Parent
+
+    Round(B)
+
+    B.MouseEnter:Connect(function()
+        TweenService:Create(
+            B,
+            TweenInfo.new(.12),
+            {BackgroundColor3 = Color3.fromRGB(35,35,43)}
+        ):Play()
+    end)
+
+    B.MouseLeave:Connect(function()
+        TweenService:Create(
+            B,
+            TweenInfo.new(.12),
+            {BackgroundColor3 = Color3.fromRGB(25,25,31)}
+        ):Play()
+    end)
+
+    B.MouseButton1Click:Connect(Callback)
+
+    return B
+end
+
+local function Toggle(Parent,Text,Default,Callback)
+
+    local State = Default
+
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(1,0,0,40)
+    B.BackgroundColor3 = Color3.fromRGB(25,25,31)
+    B.TextSize = 14
+    B.Font = Enum.Font.GothamMedium
+    B.AutoButtonColor = false
+    B.Parent = Parent
+
+    Round(B)
+
+    local function Update()
+
+        if State then
+            B.Text = Text.."     ON"
+            B.TextColor3 = Color3.fromRGB(120,220,150)
+            B.BackgroundColor3 = Color3.fromRGB(29,43,34)
+        else
+            B.Text = Text.."     OFF"
+            B.TextColor3 = Color3.fromRGB(230,230,235)
+            B.BackgroundColor3 = Color3.fromRGB(25,25,31)
+        end
+
+    end
+
+    Update()
+
+    B.MouseButton1Click:Connect(function()
+
+        State = not State
+        Update()
+        Callback(State)
+
+    end)
+
+end
+
+local function Section(Parent,Text)
+
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(1,0,0,25)
+    L.BackgroundTransparency = 1
+    L.Text = Text
+    L.TextColor3 = Color3.fromRGB(125,125,135)
+    L.TextSize = 12
+    L.Font = Enum.Font.GothamBold
+    L.TextXAlignment = Enum.TextXAlignment.Left
+    L.Parent = Parent
+
+end
+
+--==================================================
+-- TABS
+--==================================================
+
+local function AddTab(Text,Page)
+
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.fromOffset(82,36)
+    B.BackgroundColor3 = Color3.fromRGB(25,25,31)
+    B.Text = Text
+    B.TextColor3 = Color3.fromRGB(220,220,225)
+    B.TextSize = 11
+    B.Font = Enum.Font.GothamMedium
+    B.AutoButtonColor = false
+    B.Parent = Tabs
+
+    Round(B)
+
+    B.MouseButton1Click:Connect(function()
+
+        for _,P in pairs(Pages) do
+            P.Visible = false
+        end
+
+        Page.Visible = true
+
+    end)
+
+end
+
+AddTab("HOME",Home)
+AddTab("PLAYER",PlayerPage)
+AddTab("MOVE",Movement)
+AddTab("VISUAL",Visual)
+AddTab("MISC",Misc)
+AddTab("SETTINGS",Settings)
+
+Home.Visible = true
+
+--==================================================
+-- HOME
+--==================================================
+
+Section(Home,"WELCOME")
+
+Button(Home,"Xen Style Hub",function()
+    print("Hub loaded")
+end)
+
+Button(Home,"Player : "..Player.Name,function()
+    print(Player.Name)
+end)
+
+--==================================================
+-- PLAYER
+--==================================================
+
+Section(PlayerPage,"PLAYER")
+
+Button(PlayerPage,"Speed +5",function()
+
+    local Character = Player.Character
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.WalkSpeed += 5
+    end
+
+end)
+
+Button(PlayerPage,"Speed -5",function()
+
+    local Character = Player.Character
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.WalkSpeed = math.max(0,Humanoid.WalkSpeed - 5)
+    end
+
+end)
+
+Button(PlayerPage,"Reset Speed",function()
+
+    local Character = Player.Character
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.WalkSpeed = 16
+    end
+
+end)
+
+Button(PlayerPage,"Reset Character",function()
+
+    local Character = Player.Character
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.Health = 0
+    end
+
+end)
+
+--==================================================
+-- MOVEMENT
+--==================================================
+
+Section(Movement,"MOVEMENT")
+
+Toggle(Movement,"Example Feature",false,function(State)
+    print("Example Feature:",State)
+end)
+
+Button(Movement,"Normal Movement",function()
+
+    local Character = Player.Character
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.WalkSpeed = 16
+        Humanoid.JumpPower = 50
+    end
+
+end)
+
+--==================================================
+-- VISUAL
+--==================================================
+
+Section(Visual,"VISUAL")
+
+Toggle(Visual,"Example Visual",false,function(State)
+    print("Visual:",State)
+end)
+
+Toggle(Visual,"Notifications",true,function(State)
+    print("Notifications:",State)
+end)
+
+--==================================================
+-- MISC
+--==================================================
+
+Section(Misc,"MISC")
+
+Button(Misc,"Reload Character",function()
+    Player:LoadCharacter()
+end)
+
+Button(Misc,"Print Username",function()
+    print(Player.Name)
+end)
+
+--==================================================
+-- SETTINGS
+--==================================================
+
+Section(Settings,"SETTINGS")
+
+Button(Settings,"Close Hub",function()
+    Main.Visible = false
+end)
+
+Button(Settings,"Destroy Hub",function()
+    Gui:Destroy()
+end)
+
+--==================================================
+-- OPEN / CLOSE
+--==================================================
+
+Open.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+Close.MouseButton1Click:Connect(function()
+    Main.Visible = false
+end)
+
+UIS.InputBegan:Connect(function(Input,Processed)
+
+    if Processed then return end
+
+    if Input.KeyCode == Enum.KeyCode.RightShift then
+        Main.Visible = not Main.Visible
+    end
+
+end)
+
+--==================================================
+-- DRAG PC + MOBILE
+--==================================================
+
+local Dragging = false
+local DragStart
+local StartPosition
+
+Header.InputBegan:Connect(function(Input)
+
+    if Input.UserInputType == Enum.UserInputType.MouseButton1
+    or Input.UserInputType == Enum.UserInputType.Touch then
+
+        Dragging = true
+        DragStart = Input.Position
+        StartPosition = Main.Position
+
+    end
+
+end)
+
+UIS.InputChanged:Connect(function(Input)
+
+    if not Dragging then return end
+
+    if Input.UserInputType == Enum.UserInputType.MouseMovement
+    or Input.UserInputType == Enum.UserInputType.Touch then
+
+        local Delta = Input.Position - DragStart
+
+        Main.Position = UDim2.new(
+            StartPosition.X.Scale,
+            StartPosition.X.Offset + Delta.X,
+            StartPosition.Y.Scale,
+            StartPosition.Y.Offset + Delta.Y
+        )
+
+    end
+
+end)
+
+UIS.InputEnded:Connect(function(Input)
+
+    if Input.UserInputType == Enum.UserInputType.MouseButton1
+    or Input.UserInputType == Enum.UserInputType.Touch then
+
+        Dragging = false
+
+    end
+
+end)
